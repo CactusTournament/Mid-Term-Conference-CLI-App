@@ -1,0 +1,32 @@
+Description: 3NF explanation for Conference DB
+Author: Brandon Maloney
+Date: 2025-10-27
+
+Goal:
+Show that each table is in Third Normal Form (3NF).
+
+Tables:
+1) speakers(speaker_id, first_name, last_name, email, specialty)
+2) attendees(attendee_id, first_name, last_name, email, organization)
+3) sessions(session_id, title, speaker_id, session_start, duration_minutes)
+4) registrations(session_id, attendee_id, registered_at)
+
+1NF:
+- Each attribute contains atomic values; e.g., speaker names are split into first_name/last_name. No repeating groups.
+
+2NF:
+- All tables use a single-attribute primary key (serial) except registrations which uses composite PK (session_id, attendee_id).
+- Non-key attributes depend on the whole primary key:
+  - For registrations, registered_at depends on both session_id & attendee_id (i.e., the registration instance).
+  - For sessions, attributes (title, speaker_id, session_start, duration_minutes) depend on session_id.
+
+3NF:
+- No non-key attribute transitively depends on the primary key.
+  - speakers: email and specialty describe the speaker directly (no transitive dependency).
+  - attendees: organization is an attribute of the attendee, not dependent on something else.
+  - sessions: speaker_id is a foreign key referencing speakers; session attributes describe the session itself. There is no attribute that depends on speaker attributes (we don't store speaker_email redundantly in sessions).
+  - registrations: only stores the association and timestamp — no attributes depend on attendee details (which are stored only in attendees) or speaker details.
+- All non-key attributes are directly dependent on the PK and are atomic.
+
+Conclusion:
+The design separates entities (speakers, attendees, sessions) and models the many-to-many relationship through registrations. There are no partial or transitive dependencies; therefore the schema is in 3NF.
